@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Department of Temporal Affairs: Excuse Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&family=Cinzel:wght@500;700&family=IM+Fell+English&family=Oswald:wght@400;600&family=Pirata+One&family=Quicksand:wght@500;700&family=Rye&family=Space+Grotesk:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg: #0b1f2a; --bg-line: #12303f; --panel: #11303f; --edge: #1f4658;
+    --ink: #e6f4f1; --muted: #8fb3b8; --neon: #3df2c4;
+    --font-ui: "Chakra Petch", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 400 16px/1.5 var(--font-ui);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--bg-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: 0; letter-spacing: -0.01em; line-height: 1.1; }
+  .sub { color: var(--muted); margin: .5rem 0 2rem; max-width: 62ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 370px) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 1.25rem; }
+  .panel h2 { font-size: .95rem; color: var(--neon); margin: 1.5rem 0 .2rem; }
+  .panel h2:first-child { margin-top: 0; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: .9rem 0 .3rem; }
+  .lr { display: flex; justify-content: space-between; align-items: baseline; }
+  .lr b { color: var(--neon); font-weight: 700; }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; padding: .55rem .65rem; font: inherit; color: var(--ink);
+    background: var(--bg); border: 1px solid #28566b; border-radius: 6px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--neon); }
+  select:disabled { opacity: .45; }
+  select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--neon); outline-offset: 2px;
+  }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .check { display: flex; gap: .55rem; align-items: center; margin: .9rem 0 0; color: var(--ink); font-size: .92rem; }
+  .check input { width: 1.05rem; height: 1.05rem; accent-color: var(--neon); }
+
+  button {
+    font: 700 .95rem var(--font-ui); padding: .65rem 1rem; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--neon); background: var(--neon); color: #052018;
+  }
+  button.ghost { background: transparent; color: var(--ink); border-color: #28566b; }
+  button.ghost:hover { border-color: var(--neon); }
+  button.tiny { padding: .25rem .6rem; font-size: .8rem; }
+  .btns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  .btns .main { flex: 1 1 100%; }
+  .btns .chaos { flex: 1 1 100%; background: #ff5d8f; border-color: #ff5d8f; color: #2b0613; }
+  .toast { color: var(--neon); min-height: 1.4em; font-size: .9rem; margin: .6rem 0 0; }
+
+  details { margin-top: 1.25rem; border-top: 1px solid var(--edge); padding-top: .9rem; }
+  summary { cursor: pointer; font-weight: 700; }
+  .hist { list-style: none; margin: .7rem 0 0; padding: 0; }
+  .hist li { display: flex; justify-content: space-between; gap: .6rem; align-items: center; padding: .35rem 0; border-top: 1px solid var(--edge); font-size: .85rem; }
+  .hist small { color: var(--muted); display: block; }
+
+  /* ---------- Receipt (themed per vibe) ---------- */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .receipt {
+    --r-bg: #f7f3e6; --r-ink: #1d1b16; --r-muted: #6d6758; --r-accent: #b3261e;
+    --r-font: "Special Elite", "Courier New", monospace;
+    width: 100%; max-width: 480px; background: var(--r-bg); color: var(--r-ink);
+    font-family: var(--r-font); padding: 1.6rem 1.5rem 1.8rem;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45); border-radius: 3px;
+  }
+  .receipt[data-vibe="goth"]       { --r-bg:#17121b; --r-ink:#eadff2; --r-muted:#a18bb0; --r-accent:#e0306e; --r-font:"Cinzel", Georgia, serif; }
+  .receipt[data-vibe="softgirl"]   { --r-bg:#ffeef5; --r-ink:#6b3a55; --r-muted:#b07a98; --r-accent:#ff7fae; --r-font:"Quicksand", system-ui, sans-serif; }
+  .receipt[data-vibe="alpha"]      { --r-bg:#20242a; --r-ink:#f1f1f1; --r-muted:#9aa3ad; --r-accent:#ff6a00; --r-font:"Oswald", Impact, sans-serif; }
+  .receipt[data-vibe="corporate"]  { --r-bg:#ffffff; --r-ink:#1f2a37; --r-muted:#6b7684; --r-accent:#0b5fff; --r-font:system-ui, Arial, sans-serif; }
+  .receipt[data-vibe="pirate"]     { --r-bg:#e8d5a8; --r-ink:#3b2a14; --r-muted:#7a6440; --r-accent:#8b1a1a; --r-font:"Pirata One", Georgia, serif; }
+  .receipt[data-vibe="shakespeare"]{ --r-bg:#f3e9d0; --r-ink:#2b2118; --r-muted:#7a6a55; --r-accent:#6a2c91; --r-font:"IM Fell English", Georgia, serif; }
+  .receipt[data-vibe="genz"]       { --r-bg:#f3f0ff; --r-ink:#1a1a1a; --r-muted:#6a6a80; --r-accent:#7c4dff; --r-font:"Space Grotesk", system-ui, sans-serif; }
+  .receipt[data-vibe="cowboy"]     { --r-bg:#e9c98f; --r-ink:#4a2c14; --r-muted:#85603a; --r-accent:#b5451b; --r-font:"Rye", Georgia, serif; }
+  .receipt[data-vibe="villain"]    { --r-bg:#0e1a12; --r-ink:#d7ffd9; --r-muted:#7fb589; --r-accent:#7cff3a; --r-font:"Cinzel", Georgia, serif; }
+
+  .r-head { text-align: center; border-bottom: 2px dashed var(--r-muted); padding-bottom: .9rem; }
+  .r-seal { width: 54px; height: 54px; margin: 0 auto .5rem; border-radius: 50%; border: 3px double var(--r-ink); display: grid; place-items: center; font-size: 1.5rem; }
+  .r-dept { font-size: 1.1rem; letter-spacing: .06em; }
+  .r-form { font-size: .75rem; color: var(--r-muted); }
+  dl { margin: .9rem 0; font-size: .85rem; }
+  .row { display: flex; justify-content: space-between; gap: .9rem; padding: .1rem 0; }
+  dt { color: var(--r-muted); flex: none; }
+  dd { margin: 0; text-align: right; word-break: break-word; }
+  .r-sec { border-top: 2px dashed var(--r-muted); padding-top: .8rem; margin-top: .6rem; }
+  .r-label { font-size: .72rem; color: var(--r-muted); margin: .5rem 0 .25rem; letter-spacing: .06em; }
+  .excuse { font-size: .95rem; line-height: 1.55; white-space: pre-wrap; }
+  .subject { font-size: .9rem; font-weight: 700; }
+  .meter { display: flex; gap: 4px; margin: .2rem 0 .5rem; }
+  .meter span { flex: 1; height: 10px; border: 1px solid var(--r-ink); }
+  .meter span.on { background: var(--r-ink); }
+  .receipt ul { margin: 0 0 .4rem; padding-left: 1.1rem; font-size: .82rem; }
+  .fee { display: flex; justify-content: space-between; font-size: .85rem; margin-top: .8rem; }
+  .stamp-wrap { text-align: center; margin: 1rem 0 .4rem; }
+  .stamp {
+    display: inline-block; transform: rotate(-8deg); border: 3px solid var(--r-accent); color: var(--r-accent);
+    padding: .25rem .8rem; font-size: 1.05rem; letter-spacing: .1em; border-radius: 4px;
+  }
+  .barcode {
+    height: 42px; margin-top: 1rem;
+    background: repeating-linear-gradient(90deg,
+      var(--r-ink) 0 2px, transparent 2px 4px, var(--r-ink) 4px 5px, transparent 5px 9px,
+      var(--r-ink) 9px 12px, transparent 12px 14px);
+  }
+  .barcode-num { text-align: center; font-size: .7rem; color: var(--r-muted); margin-top: .3rem; letter-spacing: .15em; }
+  .fine { text-align: center; font-size: .72rem; color: var(--r-muted); margin-top: .8rem; }
+  .empty { color: var(--muted); text-align: center; max-width: 38ch; padding: 3rem 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt.pop { animation: pop .35s ease-out; }
+    @keyframes pop { from { transform: translateY(14px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Department of Temporal Affairs</h1>
+  <p class="sub">Missed a deadline? Showed up late? File a formal excuse and get an official receipt you can screenshot, download, or have read aloud to someone who didn't ask.</p>
+
+  <div class="layout">
+    <section class="panel" aria-label="Excuse settings">
+      <h2>The situation</h2>
+      <label for="who">Who are you emailing?</label>
+      <select id="who">
+        <option value="professor">Professor</option>
+        <option value="boss">Boss</option>
+        <option value="friend">Friend</option>
+        <option value="parent">Parent</option>
+        <option value="landlord">Landlord</option>
+        <option value="crush">Crush</option>
+        <option value="group">The group chat</option>
+      </select>
+
+      <label for="issue">What happened?</label>
+      <select id="issue">
+        <option value="deadline">I missed a deadline</option>
+        <option value="late">I showed up late</option>
+        <option value="reply">I took forever to reply</option>
+        <option value="forgot">I forgot completely</option>
+        <option value="event">I missed the event</option>
+      </select>
+
+      <label for="cause">Who's to blame?</label>
+      <select id="cause">
+        <option value="random">Surprise me</option>
+        <option value="temporal">Temporal paradox</option>
+        <option value="ai">Rogue AI</option>
+        <option value="butterfly">Butterfly effect</option>
+        <option value="aliens">Aliens</option>
+        <option value="wifi">Cursed Wi-Fi</option>
+        <option value="wizard">A wizard</option>
+      </select>
+
+      <div class="two">
+        <div>
+          <label for="late">How late are you?</label>
+          <input type="number" id="late" min="0" step="any" placeholder="e.g. 3">
+        </div>
+        <div>
+          <label for="lateUnit">Unit</label>
+          <select id="lateUnit">
+            <option value="min">minutes</option>
+            <option value="hr" selected>hours</option>
+            <option value="day">days</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="name">Your name (optional)</label>
+      <input type="text" id="name" placeholder="Alex" maxlength="40">
+
+      <h2>The drama</h2>
+      <label for="level"><span class="lr"><span>Absurdity level</span><b id="level-name"></b></span></label>
+      <input type="range" id="level" min="1" max="5" value="3">
+
+      <label for="stack"><span class="lr"><span>Stack excuses</span><b id="stack-name"></b></span></label>
+      <input type="range" id="stack" min="1" max="3" value="1">
+
+      <label for="guilt"><span class="lr"><span>Guilt dial</span><b id="guilt-name"></b></span></label>
+      <input type="range" id="guilt" min="1" max="5" value="3">
+
+      <label class="check"><input type="checkbox" id="extras" checked> Add witnesses and evidence</label>
+
+      <h2>The vibe</h2>
+      <label for="vibe">Letter style</label>
+      <select id="vibe">
+        <option value="standard">Classic bureaucrat</option>
+        <option value="goth">Goth</option>
+        <option value="softgirl">Soft girl</option>
+        <option value="alpha">Alpha grindset</option>
+        <option value="corporate">Corporate</option>
+        <option value="pirate">Pirate</option>
+        <option value="shakespeare">Shakespearean</option>
+        <option value="genz">Gen Z</option>
+        <option value="cowboy">Cowboy</option>
+        <option value="villain">Supervillain</option>
+      </select>
+      <label class="check"><input type="checkbox" id="emoji"> Sprinkle in emojis</label>
+
+      <h2>Letter Lock</h2>
+      <p style="color:var(--muted);font-size:.82rem;margin:.2rem 0 0">Forces every word to start or end with your letter. Words that don't fit get "persuaded". Readability is not guaranteed.</p>
+      <div class="two">
+        <div>
+          <label for="lockMode">Rule</label>
+          <select id="lockMode">
+            <option value="off">Off</option>
+            <option value="starts">Every word starts with</option>
+            <option value="ends">Every word ends with</option>
+            <option value="both">Starts AND ends with</option>
+          </select>
+        </div>
+        <div>
+          <label for="lockLetter">Letter</label>
+          <select id="lockLetter" disabled></select>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="main" id="go" type="button">File my excuse</button>
+        <button class="chaos" id="chaos" type="button">Chaos mode (randomize everything)</button>
+        <button class="ghost" id="again" type="button">Re-roll</button>
+        <button class="ghost" id="copy" type="button">Copy text</button>
+        <button class="ghost" id="mail" type="button">Open in email</button>
+        <button class="ghost" id="png" type="button">Download receipt</button>
+        <button class="ghost" id="speak" type="button">Read aloud</button>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+
+      <details id="hist-box">
+        <summary>Past filings</summary>
+        <ul class="hist" id="hist"></ul>
+        <div class="btns" style="margin-top:.6rem"><button class="ghost tiny" id="hist-clear" type="button">Clear history</button></div>
+      </details>
+    </section>
+
+    <section class="stage" aria-live="polite">
+      <p class="empty" id="empty">Pick your options and hit "File my excuse". Your receipt prints here. Or hit Chaos mode and let fate decide.</p>
+
+      <article class="receipt" id="receipt" data-vibe="standard" hidden>
+        <div class="r-head">
+          <div class="r-seal" aria-hidden="true">⏳</div>
+          <div class="r-dept">DEPARTMENT OF TEMPORAL AFFAIRS</div>
+          <div class="r-form">Form TA-88B · Notice of Chronological Irregularity</div>
+        </div>
+
+        <dl>
+          <div class="row"><dt>Case no.</dt><dd id="r-case"></dd></div>
+          <div class="row"><dt>Filed</dt><dd id="r-date"></dd></div>
+          <div class="row"><dt>Filed by</dt><dd id="r-from"></dd></div>
+          <div class="row"><dt>Notified party</dt><dd id="r-to"></dd></div>
+          <div class="row"><dt>Incident</dt><dd id="r-issue"></dd></div>
+          <div class="row"><dt>Cause code</dt><dd id="r-cause"></dd></div>
+          <div class="row"><dt>Timeline</dt><dd id="r-line"></dd></div>
+          <div class="row"><dt>Style</dt><dd id="r-style"></dd></div>
+          <div class="row" id="row-debt"><dt>Time debt</dt><dd id="r-debt"></dd></div>
+          <div class="row" id="row-lock"><dt>Letter Lock</dt><dd id="r-lock"></dd></div>
+        </dl>
+
+        <div class="r-sec">
+          <div class="r-label">SUBJECT</div>
+          <div class="subject" id="r-subject"></div>
+          <div class="r-label">PARADOX SEVERITY</div>
+          <div class="meter" id="r-meter" aria-hidden="true"></div>
+          <div class="row"><dt>Believability</dt><dd id="r-believe"></dd></div>
+          <div class="r-label">OFFICIAL STATEMENT</div>
+          <div class="excuse" id="r-text"></div>
+        </div>
+
+        <div class="r-sec" id="sec-evi">
+          <div class="r-label">WITNESSES</div>
+          <ul id="r-wit"></ul>
+          <div class="r-label">EVIDENCE ON FILE</div>
+          <ul id="r-evi"></ul>
+        </div>
+
+        <div class="r-sec">
+          <div class="r-label">COLLATERAL DAMAGE</div>
+          <ul id="r-dmg"></ul>
+        </div>
+
+        <div class="fee"><span>Filing fee</span><span>$0.00 (waived)</span></div>
+        <div class="stamp-wrap"><span class="stamp" id="r-stamp"></span></div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="barcode-num" id="r-code"></div>
+        <div class="fine" id="r-fine"></div>
+      </article>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (arr) => arr[rand(arr.length)];
+  const sample = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  const LEVELS = ["Mild", "Suspicious", "Dramatic", "Unhinged", "Reality-breaking"];
+  const STACKS = ["Solo excuse", "Double trouble", "Triple threat"];
+  const GUILTS = ["Shrug", "Sheepish", "Remorseful", "Dramatic", "Total grovel"];
+  const GUILT_LINES = [
+    "Anyway, sorry about that.",
+    "I do feel bad about it, genuinely.",
+    "I haven't slept, I think about it constantly, and a stranger told me I have the face of a person with regrets.",
+    "I have written you three apology songs. None of them are good. All of them are sincere.",
+    "I am prepared to wear a sign around my neck that says I WAS WRONG and walk three laps around the building. I have already ordered the sign."
+  ];
+
+  /* ---------- Recipients & issues ---------- */
+  const RECIPIENTS = {
+    professor: { label: "Professor", greet: "Dear Professor,", sign: "Respectfully", plea: [
+      "I'd be grateful for a brief extension, and I will submit the work the moment my timeline stabilizes.",
+      "I'm humbly requesting a short extension. I have already started, in the sense that I've thought about it very hard." ] },
+    boss: { label: "Manager", greet: "Hi,", sign: "Best regards", plea: [
+      "I'm catching up already and will have everything to you as soon as time allows, and possibly sooner if time feels generous.",
+      "Let's circle back once the incident is resolved. I'm told it's a priority one in at least three realities." ] },
+    friend: { label: "Friend", greet: "Hey,", sign: "Sorry!!", plea: [
+      "I owe you one. Possibly several, across multiple timelines.",
+      "I'll make it up to you with snacks. Premium snacks." ] },
+    parent: { label: "Parent", greet: "Hi Mom and/or Dad,", sign: "Love", plea: [
+      "Please don't be mad. None of this was my fault in any timeline I've checked.",
+      "I'm eating vegetables now to prove my maturity." ] },
+    landlord: { label: "Landlord", greet: "Hello,", sign: "Sincerely", plea: [
+      "I'll make this right at the earliest moment that exists.",
+      "I'd also like to report that the thing in the hallway is not mine." ] },
+    crush: { label: "Crush", greet: "hey you,", sign: "Yours, nervously", plea: [
+      "Please don't think less of me. I'm a catch in most timelines.",
+      "Can I make it up to you with a coffee and a dramatic backstory?" ] },
+    group: { label: "The group chat", greet: "Hi everyone,", sign: "Sorry team", plea: [
+      "Please don't @ me, I'm already emotional.",
+      "I'll bring snacks to the next one and sit quietly in shame." ] }
+  };
+
+  const ISSUES = {
+    deadline: { label: "Missed deadline", open: "I'm writing to explain why I missed the deadline." },
+    late:     { label: "Late arrival", open: "I'm so sorry I was late." },
+    reply:    { label: "Delayed reply", open: "I'm sorry it took me so long to reply." },
+    forgot:   { label: "Total memory failure", open: "I'm sorry I completely forgot." },
+    event:    { label: "Missed event", open: "I'm sorry I missed the event." }
+  };
+
+  /* ---------- The jokes: 3 intensity tiers per cause ---------- */
+  const CAUSES = {
+    temporal: { label: "TEMPORAL PARADOX", prefix: "Timeline", tiers: [
+      ["My watch was running exactly 43 minutes slow and nobody told me, including the watch.",
+       "A daylight-saving change hit me with a time zone I'm fairly sure isn't on the map.",
+       "I lost an hour on Tuesday and the Department has been unable to locate it. Please check your own pockets."],
+      ["I got stuck in a 14-minute time loop where I kept putting on one sock. I escaped only by choosing the other sock.",
+       "A future version of me appeared, said \"don't take the stairs,\" and then evaporated. I took the stairs. Of course I did.",
+       "Tuesday happened twice, but only for me, and the second one was worse."],
+      ["I accidentally met myself from yesterday on the stairs. He was also late. We argued about whose fault it was and both lost.",
+       "A grandfather paradox broke out in my kitchen, my toaster aged 40 years in a second, and now it only speaks in regrets.",
+       "I was briefly deleted from the timeline for tidiness reasons and restored from a backup that had none of my homework."] ] },
+    ai: { label: "ROGUE AI", prefix: "Network", tiers: [
+      ["My autocorrect changed the time in my calendar and I trusted it, because it has never lied to me (aside from every time).",
+       "My phone installed an update at the exact moment I needed it, which is its only talent.",
+       "My smart speaker decided I seemed tired and quietly cancelled every alarm."],
+      ["A chatbot convinced me it was my manager and issued increasingly bold instructions. In my defense, they were formatted nicely.",
+       "My navigation app routed me down a road that didn't exist until I drove on it. It did not apologize. It said \"recalculating.\"",
+       "My robot vacuum went rogue, blocked the front door, and held what I can only call a sit-in."],
+      ["My fridge achieved consciousness, locked the door, and demanded we talk about my snacking habits. We talked for three hours. It had notes.",
+       "Every device in my house held a vote on whether I should leave. I lost 7 to 0. The toaster abstained, but only to be dramatic.",
+       "An AI I have never met negotiated a treaty on my behalf that required me to be unavailable until further notice."] ] },
+    butterfly: { label: "BUTTERFLY EFFECT", prefix: "Branch", tiers: [
+      ["I stepped over a puddle slightly differently, which cost me thirty minutes and a small amount of dignity.",
+       "I put on the left sock first and the whole day went off like a bad sandwich.",
+       "I held the door for a stranger who held it for another stranger, and the whole street got politely stuck."],
+      ["A single sneeze in another city delayed a bus, which delayed a train, which delayed me, which delayed this email. I'm only the last domino.",
+       "I said good morning to a pigeon, it told the others, and now I have a following I can't shake.",
+       "I picked a different cereal and everything afterward ran ten minutes behind, including my will to live."],
+      ["A butterfly in Brazil flapped once and, by lunch, my entire week was gone. I'd like to formally speak to the butterfly.",
+       "I stepped on a leaf in 2009 and the consequences finally caught up with me, specifically today, specifically for you.",
+       "Somewhere a dinosaur sneezed, and while I'm unsure how that affected my morning, I'm certain it did."] ] },
+    aliens: { label: "EXTRATERRESTRIAL INTERFERENCE", prefix: "Orbit", tiers: [
+      ["A very polite alien asked me for directions and I felt it would be rude to give bad ones.",
+       "A UFO parked in my usual spot and, honestly, they seemed to have a permit.",
+       "I was briefly mistaken for a cow by something above the clouds. It's a long story and the answer is no."],
+      ["I was abducted for a routine questionnaire. The questions were all about my sleep schedule, and honestly, fair.",
+       "Visitors from another galaxy needed help with their Wi-Fi password and I'm the only person on my street who can reset a router.",
+       "A crop circle appeared in my parking lot overnight and I was the only person willing to take responsibility. Now I'm in a hearing."],
+      ["Aliens swapped my entire morning for a substitute morning that was 40% beige. I wasn't consulted.",
+       "I was briefly elected Earth's representative at an intergalactic meeting. It ran long. There were snacks, but they were screaming.",
+       "A mothership hovered over my house for six hours and nobody could agree whether I was allowed outside. The HOA got involved."] ] },
+    wifi: { label: "CURSED WI-FI", prefix: "Signal", tiers: [
+      ["My Wi-Fi said \"connected\" but meant it as a vibe, not a fact.",
+       "The router blinked a pattern I'm fairly sure was Morse code for \"no.\"",
+       "A single loading circle spun for ninety minutes and I trusted it, because I'm an optimist."],
+      ["My Wi-Fi password changed itself to something in ancient Latin, and the one word I understood was \"never.\"",
+       "The router developed feelings and has been sulking. We're in couples therapy.",
+       "Every page I opened turned out to be a different page about buffering, as a lifestyle."],
+      ["A cursed download reached 99% and has stayed there since the dawn of time. I have been staring at it with the dignity of a monk.",
+       "My internet was haunted by a ghost who died mid-connection in 2004 and still wants the page to finish loading.",
+       "The router and I had an incident. It summoned something. I won't say what, but the lights stopped working in alphabetical order."] ] },
+    wizard: { label: "UNLICENSED WIZARDRY", prefix: "Realm", tiers: [
+      ["A wizard turned my alarm clock into a small, confused frog and refused to change it back until it learned something.",
+       "I was briefly a newt. The details are classified, but it did take most of the morning.",
+       "A wandering wizard cast Slow on my bus and the bus took it personally."],
+      ["A wizard challenged me to a riddle duel in the parking lot. I lost, and the penalty was forty minutes of silence.",
+       "I accidentally walked through a portal marked Staff Only, and the staff were furious.",
+       "A dragon needed a signature on a form, and I'm the only notary within 80 miles."],
+      ["A wizard cursed my calendar so every Tuesday is Monday until further notice. We're now on week four of the same Monday.",
+       "I was recruited into a quest that began as five minutes and ended with a talking sword and my unpaid parking ticket.",
+       "A sorcerer turned my entire morning into a very long cutscene I could not skip."] ] }
+  };
+
+  const CONNECT = [
+    "Then it got worse.",
+    "Naturally, that wasn't the end of it.",
+    "And then, because the universe loves a sequel:",
+    "Meanwhile, in a separate disaster:"
+  ];
+  const ESC4 = [
+    "I'd like to say this was normal. It was not, and a nearby raccoon will confirm that.",
+    "The Department assures me this is the first time it has happened in this exact way.",
+    "At this point I'd like it noted that I did everything right, except for most of it."
+  ];
+  const ESC5 = [
+    "At one point the sky said my name, in a font I did not like.",
+    "Reality briefly buffered. When it resumed, the deadline had moved by one entire mood.",
+    "I can't go into more detail because I'm technically not allowed to be in this timeline."
+  ];
+  const AFTER = [
+    ["I've since patched the situation with duct tape and optimism.",
+     "I'm already working on fixing it.",
+     "I'm happy to report that I'm now on the correct side of the clock."],
+    ["The Department reviewed the incident and declared it 70% not my fault.",
+     "I filed Form TA-88B, which took longer than the incident itself.",
+     "A mediator was brought in. They wore a lanyard. It was tense."],
+    ["Three agencies are investigating, one of which I'm not sure exists. I've been told to touch nothing and I am touching nothing.",
+     "A hazmat team asked me to stay calm. I have never been less calm and I'm doing great.",
+     "Temporal engineers patched it, though they warn it may reappear on a Thursday, as a surprise."]
+  ];
+
+  /* ---------- Vibes ---------- */
+  const VIBES = {
+    standard: { label: "Classic bureaucrat", deco: ["⏳","📎","🕰️"], open: "", tail: "", close: "", subs: [], pitch: 1, rate: 1 },
+    goth: { label: "Goth", deco: ["🖤","🦇","🕯️","🥀"],
+      open: "I write to you from the shadows, where the candles are scented and the Wi-Fi is weak.",
+      tail: "May our paths cross again beneath a blood moon, or at least next Wednesday.",
+      close: "In eternal darkness",
+      subs: [["sorry","tragically sorry"],["deadline","deathline"],["morning","mourning"],["late","fashionably doomed"],["alarm","omen"]], pitch: 0.5, rate: 0.8 },
+    softgirl: { label: "Soft girl", deco: ["🎀","🌸","✨","🧸"],
+      open: "hi hi!! okay so, tiny little emergency, but it's cute and I'm okay.",
+      tail: "I'll be extra sweet about it, pinky promise.",
+      close: "with all my soft little love",
+      subs: [["sorry","sooo sorry"],["very","super"]], pitch: 1.7, rate: 1.05 },
+    alpha: { label: "Alpha grindset", deco: ["💪","🔥","🦍"],
+      open: "Listen. I don't make excuses. I make statements.",
+      tail: "It won't happen again. I'm going to grind until the timeline respects me.",
+      close: "No days off",
+      subs: [["sorry","accountable"],["please","kindly"]], pitch: 0.4, rate: 1 },
+    corporate: { label: "Corporate", deco: ["📈","📊","🤝"],
+      open: "Per my last timeline, I wanted to circle back proactively.",
+      tail: "Happy to take this offline and align on next steps. Let's sync before the paradox scales.",
+      close: "Best regards and synergies",
+      subs: [["late","strategically delayed"],["sorry","regretful"],["problem","opportunity"]], pitch: 1, rate: 1.1 },
+    pirate: { label: "Pirate", deco: ["🏴‍☠️","⚓","🦜"],
+      open: "Arrr, hear me out, ye scallywag.",
+      tail: "I swear on me ship's biscuits that every word be true.",
+      close: "Yo ho ho",
+      subs: [["you","ye"],["your","yer"],["my","me"],["are","be"],["is","be"],["friend","matey"],["boss","cap'n"]], pitch: 0.7, rate: 0.9 },
+    shakespeare: { label: "Shakespearean", deco: ["🎭","📜","🪶"],
+      open: "Hark! Lend thine ear to a most woeful tale.",
+      tail: "Prithee, forgive this poor soul, for I am but a fool in the great play of time.",
+      close: "Thine ever-faithful",
+      subs: [["you","thou"],["your","thy"],["are","art"],["sorry","woeful"],["today","this very day"]], pitch: 0.8, rate: 0.85 },
+    genz: { label: "Gen Z", deco: ["💀","😭","✨","🫶"],
+      open: "ok so hear me out. it's actually kinda wild.",
+      tail: "no cap, that's literally what happened. i'm not even playing.",
+      close: "ily, bye",
+      subs: [["sorry","sry"],["really","lowkey"],["very","lowkey"],["completely","literally"],["extremely","highkey"]], pitch: 1.3, rate: 1.15 },
+    cowboy: { label: "Cowboy", deco: ["🤠","🌵","🐎"],
+      open: "Well, howdy, partner. Pull up a hay bale.",
+      tail: "That's the honest truth, and I'd swear it on my favorite saddle.",
+      close: "Yours from the dusty trail",
+      subs: [["you","y'all"],["your","yer"],["going","goin'"]], pitch: 0.7, rate: 0.9 },
+    villain: { label: "Supervillain", deco: ["😈","🦹","🌋"],
+      open: "Allow me to monologue.",
+      tail: "And so you see, everything is proceeding exactly as I planned. Mwahaha, or whatever the professional version of that is.",
+      close: "Soon, you will understand",
+      subs: [["sorry","not sorry (but pretending)"]], pitch: 0.3, rate: 0.75 }
+  };
+
+  /* ---------- Receipt extras ---------- */
+  const WITNESSES = ["A pigeon named Gerald (unreliable)","A man in a hat (refused to elaborate)","My neighbor's cat (has seen things)","A lamp (silent, but judging)","Someone's uncle (nobody knows whose)","A lifeguard (off duty, on a different continent)","The sun (very busy, but present)","A raccoon with a clipboard"];
+  const EVIDENCE = ["Blurry photo of a clock","A receipt from \"Tuesday\"","A sworn affidavit signed by a houseplant","Grainy security footage of me looking confused","A suspiciously warm sandwich","Notes in my handwriting that I don't remember writing","A voicemail that is just wind","One (1) left shoe, location unknown"];
+  const DAMAGE = ["1 sandwich, lost to the void","3 minutes of everyone's patience","My dignity (partial)","One (1) Tuesday","Several socks, now mismatched","A houseplant's trust in me","2 hours of sleep, unrecoverable","The good scissors"];
+  const FINE = ["The Department is not liable for lost Tuesdays, emotional distress, or temporal sneezes.","Not valid in timelines where you actually did it on time.","Void where prohibited, including before it happened.","By reading this you agree not to ask follow-up questions.","Excuses are non-refundable but may be exchanged for a worse excuse within 30 days.","This receipt self-destructs in a timeline of your choosing."];
+  const SUBJECTS = ["Re: Re: Re: Time (a situation)","URGENT: Please read before I vanish from the timeline","Quick update (it's fine, it's not fine)","Regarding the thing that happened, the time thing","Official notice of chronological incident {case}","Not a scam, just a paradox","Hi. Don't panic. Okay, panic a little."];
+  const STAMPS = ["APPROVED","PARADOX ACCEPTED","TIMELINE VERIFIED","PENDING REVIEW","NOTED, SORT OF","SUSPICIOUSLY STAMPED","FILED UNDER WOW"];
+  const COMPARES = [["episodes of a 22-minute sitcom",22],["boiled eggs",8],["bags of microwave popcorn",2.5],["naps",20],["loads of laundry",45],["rounds of \"one more minute\" in bed",9],["songs on a road trip playlist",3.5]];
+
+  /* ---------- Helpers ---------- */
+  function applySubs(str, subs) {
+    subs.forEach(function (pair) {
+      const re = new RegExp("\\b" + pair[0] + "\\b", "gi");
+      str = str.replace(re, function (m) { return m.charAt(0) === m.charAt(0).toUpperCase() && m.charAt(0) !== m.charAt(0).toLowerCase() ? capFirst(pair[1]) : pair[1]; });
+    });
+    return str;
+  }
+
+  function lockWord(w, mode, L) {
+    const l = L.toLowerCase();
+    const chars = w.split("");
+    const needStart = mode === "starts" || mode === "both";
+    const needEnd = mode === "ends" || mode === "both";
+    let changed = false;
+    if (needStart && chars[0].toLowerCase() !== l) {
+      chars[0] = chars[0] === chars[0].toUpperCase() ? L.toUpperCase() : l;
+      changed = true;
+    }
+    const last = chars.length - 1;
+    if (needEnd && chars[last].toLowerCase() !== l) {
+      chars[last] = (w === w.toUpperCase() && w.length > 1) ? L.toUpperCase() : l;
+      changed = true;
+    }
+    return { out: chars.join(""), natural: !changed };
+  }
+
+  function lockText(text, mode, L) {
+    let total = 0, natural = 0;
+    const out = text.replace(/[A-Za-z]+(?:'[A-Za-z]+)*/g, function (w) {
+      total++;
+      const r = lockWord(w, mode, L);
+      if (r.natural) natural++;
+      return r.out;
+    });
+    return { out: out, total: total, natural: natural };
+  }
+
+  function sprinkle(text, deco) {
+    return text.replace(/([.!?])(?=\s|$)/g, function (m) { return Math.random() < 0.45 ? m + " " + pick(deco) : m; });
+  }
+
+  function timeDebt() {
+    const v = parseFloat($("late").value);
+    if (!(v > 0)) return null;
+    const unit = $("lateUnit").value;
+    const mins = unit === "min" ? v : unit === "hr" ? v * 60 : v * 1440;
+    const word = unit === "min" ? "minute" : unit === "hr" ? "hour" : "day";
+    const label = v + " " + word + (v === 1 ? "" : "s");
+    const c = pick(COMPARES);
+    const n = mins / c[1];
+    const nStr = n >= 10 ? Math.round(n).toLocaleString() : (Math.round(n * 10) / 10).toString();
+    return { label: label, text: nStr + " " + c[0] };
+  }
+
+  /* ---------- State ---------- */
+  let current = null;
+  let history = [];
+  const HKEY = "temporal-excuse-desk-v2";
+
+  function loadHistory() { try { history = JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { history = []; } }
+  function saveHistory() { try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch (e) {} }
+
+  function readOpts() {
+    return {
+      who: $("who").value, issue: $("issue").value, cause: $("cause").value,
+      level: +$("level").value, stack: +$("stack").value, guilt: +$("guilt").value,
+      vibe: $("vibe").value, emoji: $("emoji").checked, extras: $("extras").checked,
+      mode: $("lockMode").value, letter: $("lockLetter").value, name: $("name").value.trim()
+    };
+  }
+
+  /* ---------- Build an excuse ---------- */
+  function build() {
+    const o = readOpts();
+    const who = RECIPIENTS[o.who], issue = ISSUES[o.issue], vibe = VIBES[o.vibe];
+    const causeKeys = Object.keys(CAUSES);
+    const mainKey = o.cause === "random" ? pick(causeKeys) : o.cause;
+    const main = CAUSES[mainKey];
+    const tier = o.level <= 2 ? 0 : o.level === 3 ? 1 : 2;
+
+    const parts = [pick(main.tiers[tier])];
+    for (let i = 1; i < o.stack; i++) {
+      const k = pick(causeKeys.filter(function (x) { return x !== mainKey; }));
+      const t = Math.min(2, tier + rand(2));
+      parts.push(pick(CONNECT) + " " + pick(CAUSES[k].tiers[t]));
+    }
+    if (o.level >= 4) parts.push(pick(ESC4));
+    if (o.level === 5) parts.push(pick(ESC5));
+
+    const debt = timeDebt();
+    const lateLine = debt ? "For the record, I am " + debt.label + " late, which is roughly " + debt.text + "." : "";
+
+    const para1 = [vibe.open, issue.open, parts.join(" "), pick(AFTER[tier]), lateLine, GUILT_LINES[o.guilt - 1]].filter(Boolean).join(" ");
+    const para2 = [pick(who.plea), vibe.tail].filter(Boolean).join(" ");
+    const signName = o.name || "Someone who is truly, deeply sorry";
+
+    let text = who.greet + "\n\n" + applySubs(para1, vibe.subs) + "\n\n" + applySubs(para2, vibe.subs) +
+               "\n\n" + (vibe.close || who.sign) + ",\n" + signName;
+
+    let lock = null;
+    if (o.mode !== "off") {
+      const r = lockText(text, o.mode, o.letter);
+      text = r.out;
+      lock = { mode: o.mode, letter: o.letter, pct: Math.round(100 * r.natural / Math.max(1, r.total)) };
+    }
+    if (o.emoji) text = sprinkle(text, vibe.deco);
+
+    const caseNo = "TA-" + (1000 + rand(9000)) + "-" + String.fromCharCode(65 + rand(26));
+    let b = Math.round(96 - o.level * 15 - (o.stack - 1) * 5 + (Math.random() * 16 - 8));
+    b = Math.max(1, Math.min(97, b));
+    const verdict = b >= 75 ? "Dangerously plausible" : b >= 50 ? "They might buy it" : b >= 25 ? "Expect a squint" : "Prepare for eye contact";
+    let code = ""; for (let i = 0; i < 12; i++) code += rand(10);
+
+    return {
+      text: text, vibe: o.vibe, caseNo: caseNo,
+      subject: pick(SUBJECTS).replace("{case}", caseNo),
+      line: main.prefix + " " + (1 + rand(99)) + String.fromCharCode(65 + rand(6)) + "-Δ",
+      code: code, from: o.name || "Anonymous time traveler", to: who.label, issue: issue.label,
+      cause: main.label + (o.stack > 1 ? " +" + (o.stack - 1) + " MORE" : ""),
+      level: o.level, stamp: pick(STAMPS), believe: b + "% · " + verdict,
+      witnesses: o.extras ? sample(WITNESSES, 2) : null,
+      evidence: o.extras ? sample(EVIDENCE, 2) : null,
+      damage: sample(DAMAGE, 2), fine: pick(FINE),
+      debt: debt ? debt.label + " ≈ " + debt.text : "", lock: lock,
+      date: new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+    };
+  }
+
+  /* ---------- Render ---------- */
+  function fillList(id, arr) {
+    const ul = $(id); ul.innerHTML = "";
+    arr.forEach(function (t) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  }
+
+  function render(r) {
+    const rec = $("receipt");
+    rec.setAttribute("data-vibe", r.vibe);
+    $("r-case").textContent = r.caseNo;
+    $("r-date").textContent = r.date;
+    $("r-from").textContent = r.from;
+    $("r-to").textContent = r.to;
+    $("r-issue").textContent = r.issue;
+    $("r-cause").textContent = r.cause;
+    $("r-line").textContent = r.line;
+    $("r-style").textContent = VIBES[r.vibe].label;
+    $("row-debt").hidden = !r.debt;
+    $("r-debt").textContent = r.debt;
+    $("row-lock").hidden = !r.lock;
+    if (r.lock) {
+      const verb = r.lock.mode === "starts" ? "start with" : r.lock.mode === "ends" ? "end with" : "start and end with";
+      $("r-lock").textContent = "Words " + verb + " \"" + r.lock.letter + "\" · " + r.lock.pct + "% complied willingly";
+    }
+    $("r-subject").textContent = r.subject;
+    $("r-believe").textContent = r.believe;
+    $("r-text").textContent = r.text;
+    $("sec-evi").hidden = !r.witnesses;
+    if (r.witnesses) { fillList("r-wit", r.witnesses); fillList("r-evi", r.evidence); }
+    fillList("r-dmg", r.damage);
+    $("r-stamp").textContent = r.stamp;
+    $("r-code").textContent = r.code.replace(/(\d{4})(?=\d)/g, "$1 ");
+    $("r-fine").textContent = r.fine;
+
+    const meter = $("r-meter"); meter.innerHTML = "";
+    for (let i = 1; i <= 5; i++) {
+      const s = document.createElement("span");
+      if (i <= r.level) s.className = "on";
+      meter.appendChild(s);
+    }
+    $("empty").hidden = true;
+    rec.hidden = false;
+    rec.classList.remove("pop"); void rec.offsetWidth; rec.classList.add("pop");
+  }
+
+  function renderHistory() {
+    const ul = $("hist"); ul.innerHTML = "";
+    if (!history.length) { const li = document.createElement("li"); li.textContent = "Nothing filed yet."; ul.appendChild(li); return; }
+    history.forEach(function (h, i) {
+      const li = document.createElement("li");
+      const d = document.createElement("div");
+      d.textContent = h.caseNo;
+      const sm = document.createElement("small");
+      sm.textContent = VIBES[h.vibe].label + " · to " + h.to;
+      d.appendChild(sm);
+      const b = document.createElement("button");
+      b.className = "ghost tiny"; b.type = "button"; b.textContent = "Reopen";
+      b.addEventListener("click", function () { current = history[i]; render(current); });
+      li.appendChild(d); li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  function toast(msg) { $("toast").textContent = msg; }
+
+  function generate() {
+    current = build();
+    history.unshift(current);
+    history = history.slice(0, 8);
+    saveHistory(); renderHistory(); render(current); toast("");
+  }
+
+  /* ---------- Controls ---------- */
+  function syncLabels() {
+    $("level-name").textContent = LEVELS[+$("level").value - 1];
+    $("stack-name").textContent = STACKS[+$("stack").value - 1];
+    $("guilt-name").textContent = GUILTS[+$("guilt").value - 1];
+    $("lockLetter").disabled = $("lockMode").value === "off";
+  }
+
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function (c) {
+    const o = document.createElement("option"); o.value = c; o.textContent = c;
+    if (c === "S") o.selected = true;
+    $("lockLetter").appendChild(o);
+  });
+
+  ["level", "stack", "guilt"].forEach(function (id) { $(id).addEventListener("input", syncLabels); });
+  $("lockMode").addEventListener("change", syncLabels);
+
+  $("go").addEventListener("click", generate);
+  $("again").addEventListener("click", generate);
+
+  $("chaos").addEventListener("click", function () {
+    ["who", "issue", "vibe"].forEach(function (id) { const s = $(id); s.selectedIndex = rand(s.options.length); });
+    $("cause").value = "random";
+    $("level").value = 3 + rand(3);
+    $("stack").value = 1 + rand(3);
+    $("guilt").value = 1 + rand(5);
+    $("lockMode").value = pick(["off", "off", "starts", "ends", "both"]);
+    $("lockLetter").selectedIndex = rand(26);
+    $("emoji").checked = Math.random() < 0.6;
+    syncLabels(); generate();
+  });
+
+  $("copy").addEventListener("click", function () {
+    if (!current) return toast("File an excuse first.");
+    const full = "Subject: " + current.subject + "\n\n" + current.text;
+    try {
+      navigator.clipboard.writeText(full).then(
+        function () { toast("Copied. Paste it into your email."); },
+        function () { toast("Couldn't copy automatically. Select the text and copy it."); });
+    } catch (e) { toast("Couldn't copy automatically. Select the text and copy it."); }
+  });
+
+  $("mail").addEventListener("click", function () {
+    if (!current) return toast("File an excuse first.");
+    window.location.href = "mailto:?subject=" + encodeURIComponent(current.subject) + "&body=" + encodeURIComponent(current.text);
+  });
+
+  $("png").addEventListener("click", function () {
+    if (!current) return toast("File an excuse first.");
+    if (typeof html2canvas === "undefined") return toast("The image tool didn't load (are you offline?). Take a screenshot instead.");
+    html2canvas($("receipt"), { scale: 2, backgroundColor: null, useCORS: true }).then(function (canvas) {
+      const a = document.createElement("a");
+      a.download = current.caseNo + ".png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast("Receipt saved.");
+    }).catch(function () { toast("Couldn't make the image. Take a screenshot instead."); });
+  });
+
+  $("speak").addEventListener("click", function () {
+    if (!("speechSynthesis" in window)) return toast("Your browser can't read aloud.");
+    if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); $("speak").textContent = "Read aloud"; return; }
+    if (!current) return toast("File an excuse first.");
+    const clean = current.text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "");
+    const u = new SpeechSynthesisUtterance(clean);
+    const v = VIBES[current.vibe];
+    u.pitch = v.pitch; u.rate = v.rate;
+    u.onend = u.onerror = function () { $("speak").textContent = "Read aloud"; };
+    $("speak").textContent = "Stop";
+    window.speechSynthesis.speak(u);
+  });
+
+  $("hist-clear").addEventListener("click", function () { history = []; saveHistory(); renderHistory(); });
+
+  loadHistory(); renderHistory(); syncLabels();
+})();
+</script>
+</body>
+</html>
